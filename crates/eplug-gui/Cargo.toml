@@ -1,0 +1,16 @@
+[package]
+name = "eplug-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A window to switch ePlug BT plugs through the plug service (eplugd on a Linux machine, or the ESP32 on the tailnet)"
+
+[[bin]]
+name = "eplug"
+path = "src/main.rs"
+
+[dependencies]
+slint = "1.19"
+
+[build-dependencies]
+slint-build = "1.19"

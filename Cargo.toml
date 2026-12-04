@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["crates/fastcon", "crates/eplug-core", "crates/eplug-node", "crates/eplugd", "crates/eplug-gui"]
+# The firmware targets microcontrollers and carries its own toolchain and
+# .cargo/config; it is built from its own directory.
+exclude = ["firmware"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"

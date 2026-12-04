@@ -1,0 +1,222 @@
+import { Button, LineEdit, ScrollView, Spinner, Switch, Palette } from "std-widgets.slint";
+
+export struct PlugRow {
+    name: string,
+    id: int,
+    device: string,
+    // "on", "off" or "unknown": what the plug last reported.
+    state: string,
+    // Where the switch stands: the reported state, or while a command is
+    // on its way, what was asked for.
+    on: bool,
+    // A command for it is on its way.
+    busy: bool,
+}
+
+export struct FoundRow {
+    device: string,
+    rssi: int,
+}
+
+component StateDot inherits Rectangle {
+    in property <string> state;
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    background: state == "on" ? #2ea043 : state == "off" ? Palette.border : transparent;
+    border-width: 1px;
+    border-color: state == "unknown" ? Palette.border : transparent;
+}
+
+component Card inherits Rectangle {
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Palette.border;
+    background: Palette.alternate-background;
+}
+
+export component AppWindow inherits Window {
+    in-out property <string> address;
+    in property <bool> connected;
+    // What went wrong last, or empty.
+    in property <string> message;
+    in property <bool> scanning;
+    in property <[PlugRow]> plugs;
+    in property <[FoundRow]> found;
+    // The plug whose name is being edited, or empty.
+    property <string> renaming;
+
+    callback connect(address: string);
+    callback toggle(name: string, on: bool);
+    callback scan();
+    callback pair(device: string, name: string);
+    callback rename(name: string, new-name: string);
+    callback forget(name: string);
+
+    title: "ePlug";
+    preferred-width: 440px;
+    preferred-height: 520px;
+    min-width: 360px;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 10px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            address-edit := LineEdit {
+                text <=> root.address;
+                placeholder-text: "host:port of the plug service";
+                accepted => { root.connect(self.text); }
+            }
+            Button {
+                text: root.connected ? "Reconnect" : "Connect";
+                clicked => { root.connect(address-edit.text); }
+            }
+        }
+
+        Text {
+            text: root.message != "" ? root.message : root.connected ? "Connected" : "Not connected";
+            color: root.message != "" ? #d1242f : Palette.foreground.transparentize(40%);
+            wrap: word-wrap;
+        }
+
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                spacing: 8px;
+
+                if root.connected && root.plugs.length == 0: Text {
+                    text: "No plugs yet. Scan for one below.";
+                    color: Palette.foreground.transparentize(40%);
+                }
+
+                for plug in root.plugs: Card {
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 8px;
+                        HorizontalLayout {
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: center;
+                                StateDot { state: plug.state; }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                Text {
+                                    text: plug.name;
+                                    font-size: 16px;
+                                    font-weight: 600;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: "id \{plug.id} · \{plug.device} · \{plug.busy ? "switching…" : plug.state}";
+                                    font-size: 11px;
+                                    color: Palette.foreground.transparentize(45%);
+                                    overflow: elide;
+                                }
+                            }
+                            if plug.busy: VerticalLayout {
+                                alignment: center;
+                                Spinner {
+                                    indeterminate: true;
+                                    width: 22px;
+                                    height: 22px;
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                // Rust replaces the model's rows when a
+                                // command is done, which makes this element
+                                // anew: toggling breaks the binding of
+                                // `checked`, and a failed command must put
+                                // the switch back.
+                                Switch {
+                                    checked: plug.on;
+                                    enabled: !plug.busy;
+                                    toggled => { root.toggle(plug.name, self.checked); }
+                                }
+                            }
+                            Button {
+                                text: "…";
+                                clicked => { root.renaming = root.renaming == plug.name ? "" : plug.name; }
+                            }
+                        }
+                        if root.renaming == plug.name: HorizontalLayout {
+                            spacing: 8px;
+                            new-name := LineEdit {
+                                text: plug.name;
+                                placeholder-text: "name";
+                                accepted => {
+                                    root.rename(plug.name, self.text);
+                                    root.renaming = "";
+                                }
+                            }
+                            Button {
+                                text: "Rename";
+                                clicked => {
+                                    root.rename(plug.name, new-name.text);
+                                    root.renaming = "";
+                                }
+                            }
+                            Button {
+                                text: "Forget";
+                                clicked => {
+                                    root.forget(plug.name);
+                                    root.renaming = "";
+                                }
+                            }
+                        }
+                    }
+                }
+
+                for device in root.found: Card {
+                    HorizontalLayout {
+                        padding: 10px;
+                        spacing: 8px;
+                        VerticalLayout {
+                            alignment: center;
+                            Text {
+                                text: "New plug \{device.device}";
+                                font-weight: 600;
+                            }
+                            Text {
+                                text: "signal \{device.rssi} dBm";
+                                font-size: 11px;
+                                color: Palette.foreground.transparentize(45%);
+                            }
+                        }
+                        name := LineEdit {
+                            horizontal-stretch: 1;
+                            placeholder-text: "name";
+                            accepted => { root.pair(device.device, self.text); }
+                        }
+                        Button {
+                            text: "Add";
+                            primary: true;
+                            enabled: name.text != "";
+                            clicked => { root.pair(device.device, name.text); }
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            Button {
+                text: root.scanning ? "Scanning…" : "Scan for new plugs";
+                enabled: root.connected && !root.scanning;
+                clicked => { root.scan(); }
+            }
+            if root.scanning: Spinner {
+                indeterminate: true;
+                width: 22px;
+                height: 22px;
+            }
+            Rectangle { horizontal-stretch: 1; }
+        }
+    }
+}

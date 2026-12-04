@@ -1,0 +1,53 @@
+[package]
+name = "eplug-bt-over-tailnet-firmware"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "ESP32 firmware: joins a tailnet by itself and switches HomeLink ePlug BT smart plugs over Bluetooth LE"
+rust-version = "1.77"
+
+[[bin]]
+name = "eplug-bt-over-tailnet-firmware"
+harness = false
+
+[profile.release]
+opt-level = "s"
+debug = true
+
+[profile.dev]
+opt-level = "z"
+debug = true
+
+[features]
+default = []
+# The Seeed Studio XIAO ESP32S3 (8 MB flash, 8 MB PSRAM): its Wi-Fi transmit
+# power is limited. Build with variants/xiao-s3.defaults.
+board-xiao-s3 = []
+# The Seeed Studio XIAO ESP32C3 (4 MB flash, no PSRAM). Build for the target
+# riscv32imc-esp-espidf with MCU=esp32c3 and variants/xiao-c3.defaults.
+board-xiao-c3 = ["tsnode/small-ram"]
+
+[dependencies]
+esp-idf-svc = { version = "0.53", features = ["std", "alloc", "binstart", "critical-section"] }
+esp-idf-sys = "0.38"
+esp-idf-hal = "0.47"
+# The Tailscale node and the setup shell are serial-over-tailnet's, taken
+# from a checkout next to this repository.
+tsnode = { path = "../../serial-over-tailnet/crates/tsnode" }
+adapter-core = { path = "../../serial-over-tailnet/crates/adapter-core" }
+fastcon = { path = "../crates/fastcon" }
+eplug-node = { path = "../crates/eplug-node" }
+log = "0.4"
+anyhow = "1"
+
+[build-dependencies]
+embuild = "0.33"
+
+[package.metadata.esp-idf-sys]
+esp_idf_tools_install_dir = "workspace"
+# Default variant; override with ESP_IDF_SDKCONFIG_DEFAULTS.
+esp_idf_sdkconfig_defaults = ["sdkconfig.defaults", "variants/xiao-s3.defaults"]
+# The C side of `ble`: the controller's start-up needs a macro of esp_bt.h.
+extra_components = [
+  { component_dirs = ["components"] },
+]

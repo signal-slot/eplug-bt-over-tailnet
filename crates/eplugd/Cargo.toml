@@ -1,0 +1,10 @@
+[package]
+name = "eplugd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The plug service of eplug-bt-over-tailnet on a Linux machine, with its own Bluetooth adapter as the radio"
+
+[dependencies]
+eplug-node = { path = "../eplug-node" }
+libc = "0.2"

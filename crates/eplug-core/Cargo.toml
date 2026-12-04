@@ -1,0 +1,9 @@
+[package]
+name = "eplug-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Platform-independent pieces of the eplug-bt-over-tailnet firmware: the list of plugs and the commands of its TCP service"
+
+[dependencies]
+fastcon = { path = "../fastcon" }

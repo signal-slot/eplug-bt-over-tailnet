@@ -1,0 +1,8 @@
+[package]
+name = "fastcon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "BroadLink Fastcon (brMesh) BLE advertisement codec, with the commands of the HomeLink ePlug BT"
+
+[dependencies]
