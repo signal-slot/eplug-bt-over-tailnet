@@ -6,7 +6,7 @@ linker = "ldproxy"
 runner = "espflash flash --monitor --port /dev/ttyACM0 --flash-size 16mb --partition-table partitions.csv"
 # -s32c1i: no hardware compare-and-swap in Rust code; on the ESP32-S3 it is
 # not atomic between the cores for a word in PSRAM, where the heap is (see
-# serial-over-tailnet's firmware/.cargo/config.toml for the measurements).
+# tailnet-rs's examples/esp/.cargo/config.toml for the measurements).
 rustflags = ["--cfg", "espidf_time64", "-C", "target-feature=-s32c1i"]
 
 # The XIAO ESP32C3: build with `--target riscv32imc-esp-espidf` and MCU=esp32c3

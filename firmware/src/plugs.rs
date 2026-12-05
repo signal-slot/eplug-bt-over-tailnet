@@ -49,9 +49,9 @@ pub fn start(store: Arc<dyn Store>) -> Result<Arc<Plugs>> {
     let plugs =
         Arc::new(Plugs::new(Box::new(Ble), Box::new(Nvs(store)), &random).map_err(|e| anyhow!(e))?);
     let p = plugs.clone();
-    crate::platform::spawn_thread(
+    tailnet_esp::spawn_thread(
         "ble-rx",
-        crate::platform::small_ram(6 * 1024, 4 * 1024),
+        tailnet_esp::small_ram(6 * 1024, 4 * 1024),
         true,
         Box::new(move || p.receive()),
     )?;

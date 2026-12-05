@@ -1,7 +1,7 @@
 # eplug-bt-over-tailnet
 
 An ESP32 board that joins a Tailscale network (a tailnet) on its own and switches HomeLink ePlug BT smart plugs over Bluetooth LE.
-The Tailscale node and the setup shell are those of [serial-over-tailnet](https://github.com/signal-slot/serial-over-tailnet), which must be checked out next to this repository.
+The Tailscale node, the setup shell and the ESP32 platform under them are [tailnet-rs](https://github.com/signal-slot/tailnet-rs), which the firmware depends on by git, pinned to a commit; this repository adds Bluetooth, the plugs and their services.
 
 ```text
 Remote PC ──Tailscale / TCP:35930──▶ XIAO ESP32S3 ──BLE advertisements──▶ ePlug BT (one or more)
@@ -53,7 +53,7 @@ One that was used with the HomeLink app or another controller must be reset firs
 
 ### On the board
 
-Set the board up as a serial-over-tailnet adapter is (Wi-Fi and Tailscale login in the shell on its USB port); `port` in the shell changes the TCP port.
+Set the board up in the shell on its USB port (`screen /dev/ttyACM0 115200`, then Enter): Wi-Fi, a hostname, the Tailscale login. `port` in the shell changes the TCP port, and `status` shows the plugs.
 The key and the list of plugs are kept in the board's flash: `reset` in the shell erases them, and the plugs then have to be reset too.
 
 ### On a Linux machine
@@ -108,4 +108,4 @@ ESP_IDF_SDKCONFIG_DEFAULTS="sdkconfig.defaults;variants/xiao-s3.defaults" cargo 
 tools/mkimage.sh xiao-s3 release             # -> dist/xiao-s3/
 ```
 
-ESP-IDF is fetched into `firmware/.embuild/` on the first build (several gigabytes); a symbolic link to serial-over-tailnet's `firmware/.embuild` saves that.
+It needs the `esp` toolchain (`espup`) and `ldproxy`. ESP-IDF is fetched into `firmware/.embuild/` on the first build (several gigabytes); a symbolic link to the `.embuild` of another ESP-IDF v5.5.5 project saves that.
