@@ -22,8 +22,8 @@ use esp_idf_svc::hal::peripherals::Peripherals;
 use esp_idf_svc::nvs::EspDefaultNvsPartition;
 use log::{info, warn};
 use std::sync::{Arc, OnceLock};
-use tailnet_esp::nvs_store::{self, NvsStore};
-use tailnet_esp::{boot, button, console, flash_mode, wifi, App, EspPlatform};
+use tailnet::esp::nvs_store::{self, NvsStore};
+use tailnet::esp::{boot, button, console, flash_mode, wifi, App, EspPlatform};
 
 const PRODUCT: &str = "eplug-bt-over-tailnet";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -158,9 +158,9 @@ fn main() -> Result<()> {
                 let port = port(&store);
                 // Their stacks are internal RAM: pairing writes NVS, and
                 // flash writes turn off the cache that PSRAM is read through.
-                tailnet_esp::spawn_thread(
+                tailnet::esp::spawn_thread(
                     "plug-service",
-                    tailnet_esp::small_ram(10 * 1024, 6 * 1024),
+                    tailnet::esp::small_ram(10 * 1024, 6 * 1024),
                     false,
                     Box::new({
                         let (node, plugs) = (node.clone(), plugs.clone());
@@ -168,9 +168,9 @@ fn main() -> Result<()> {
                     }),
                 )
                 .context("plug service")?;
-                tailnet_esp::spawn_thread(
+                tailnet::esp::spawn_thread(
                     "plug-mcp",
-                    tailnet_esp::small_ram(16 * 1024, 10 * 1024),
+                    tailnet::esp::small_ram(16 * 1024, 10 * 1024),
                     false,
                     Box::new(move || service::run_mcp(node, plugs, MCP_PORT)),
                 )

@@ -12,8 +12,8 @@ use eplug_node::{answer, Plugs};
 use log::info;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tsnode::netstack::TcpStream;
-use tsnode::node::Node;
+use tailnet::netstack::TcpStream;
+use tailnet::node::Node;
 
 /// A client that says nothing for this long is dropped, so that it does not
 /// keep the others out.

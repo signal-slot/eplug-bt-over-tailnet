@@ -1,7 +1,7 @@
 # eplug-bt-over-tailnet
 
 An ESP32 board that joins a Tailscale network (a tailnet) on its own and switches HomeLink ePlug BT smart plugs over Bluetooth LE.
-The Tailscale node, the setup shell and the ESP32 platform under them are [tailnet-rs](https://github.com/signal-slot/tailnet-rs), which the firmware depends on by git, pinned to a commit; this repository adds Bluetooth, the plugs and their services.
+The Tailscale node, the setup shell and the ESP32 platform under them are [tailnet-rs](https://github.com/signal-slot/tailnet-rs), which the firmware takes from crates.io; this repository adds Bluetooth, the plugs and their services.
 
 ```text
 Remote PC ──Tailscale / TCP:35930──▶ XIAO ESP32S3 ──BLE advertisements──▶ ePlug BT (one or more)
@@ -12,7 +12,7 @@ Remote PC ──Tailscale / TCP:35930──▶ XIAO ESP32S3 ──BLE advertisem
 - The protocol was worked out against real plugs on 2026-12-04: provisioning, on, off and the plug's state report.
 - `eplugd` (the plug service on a Linux machine, with its own Bluetooth adapter) and `eplug` (the window) were tried with two plugs.
 - The firmware runs on a XIAO ESP32S3 (since 2026-12-04): Wi-Fi, the tailnet, Bluetooth, switching two plugs, and the MCP server.
-- The XIAO ESP32C3 has a variant file but was not built: without PSRAM there may be no room for the Bluetooth controller next to the node.
+- The XIAO ESP32C3 has a variant file and builds (`MCU=esp32c3`, `--features board-xiao-c3 --target riscv32imc-esp-espidf`) but has not been run: without PSRAM there may be no room for the Bluetooth controller next to the node.
 
 ## The plug service
 

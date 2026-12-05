@@ -6,7 +6,7 @@ use anyhow::{anyhow, Result};
 use eplug_node::{Plugs, Radio, Received};
 use std::sync::Arc;
 use std::time::Duration;
-use tsnode::node::Store;
+use tailnet::node::Store;
 
 struct Ble;
 
@@ -49,9 +49,9 @@ pub fn start(store: Arc<dyn Store>) -> Result<Arc<Plugs>> {
     let plugs =
         Arc::new(Plugs::new(Box::new(Ble), Box::new(Nvs(store)), &random).map_err(|e| anyhow!(e))?);
     let p = plugs.clone();
-    tailnet_esp::spawn_thread(
+    tailnet::esp::spawn_thread(
         "ble-rx",
-        tailnet_esp::small_ram(6 * 1024, 4 * 1024),
+        tailnet::esp::small_ram(6 * 1024, 4 * 1024),
         true,
         Box::new(move || p.receive()),
     )?;
